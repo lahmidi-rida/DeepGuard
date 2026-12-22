@@ -1,0 +1,83 @@
+{
+  "source": "Synthetic sample",
+  "names": [
+    "Log amount",
+    "Amount / prior mean",
+    "Prior count \u00b7 10m",
+    "Unseen device",
+    "Seconds since prior (cap 600)",
+    "Secondary device"
+  ],
+  "split": [
+    3600,
+    1200,
+    1200
+  ],
+  "default": 1,
+  "models": [
+    {
+      "name": "Random forest",
+      "cut": 15,
+      "validationCost": 136,
+      "seconds": 0.2403,
+      "tn": 1099,
+      "fp": 52,
+      "fn": 12,
+      "tp": 37,
+      "precision": 0.4157303370786517,
+      "recall": 0.7551020408163265,
+      "f1": 0.5362318840579711,
+      "cost": 148,
+      "ap": 0.6456133834235148,
+      "auc": 0.9250164010000178
+    },
+    {
+      "name": "Logistic regression",
+      "cut": 13,
+      "validationCost": 121,
+      "seconds": 0.0041,
+      "tn": 1102,
+      "fp": 49,
+      "fn": 11,
+      "tp": 38,
+      "precision": 0.4367816091954023,
+      "recall": 0.7755102040816326,
+      "f1": 0.5588235294117647,
+      "cost": 137,
+      "ap": 0.6956939941538545,
+      "auc": 0.941825209666838
+    },
+    {
+      "name": "Gradient boosting",
+      "cut": 6,
+      "validationCost": 144,
+      "seconds": 1.1247,
+      "tn": 1067,
+      "fp": 84,
+      "fn": 11,
+      "tp": 38,
+      "precision": 0.3114754098360656,
+      "recall": 0.7755102040816326,
+      "f1": 0.4444444444444444,
+      "cost": 172,
+      "ap": 0.5981588353369189,
+      "auc": 0.9260979804606465
+    },
+    {
+      "name": "Neural network",
+      "cut": 8,
+      "validationCost": 136,
+      "seconds": 0.8447,
+      "tn": 1075,
+      "fp": 76,
+      "fn": 11,
+      "tp": 38,
+      "precision": 0.3333333333333333,
+      "recall": 0.7755102040816326,
+      "f1": 0.4662576687116564,
+      "cost": 164,
+      "ap": 0.6961487177421735,
+      "auc": 0.9376761999326229
+    }
+  ]
+}
