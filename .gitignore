@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+private-report/
+data/
+creditcard*.csv
+deepguard-cases*.json
+previews/
+report.html

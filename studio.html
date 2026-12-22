@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepGuard · Risk lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#18223b;font:14px/1.5 system-ui,sans-serif}
+.wrap{width:min(1190px,94%);margin:auto}header{background:#151e38;color:white}
+.flex,.top,.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.head,.top{justify-content:space-between}
+.top{min-height:76px;padding:12px 0}.logo{font-size:22px;font-weight:750;letter-spacing:-.9px}
+small,label,th{font-size:12px;color:#546480;font-weight:600}
+.tag{font-size:12px;background:#2c395b;border-radius:24px;padding:6px 13px;color:#d1defe}
+button,select,input{font:inherit;color:inherit;padding:9px 12px;background:white;border:1px solid #d4dbe9;border-radius:8px;max-width:100%}
+button,select,input[type=range]{cursor:pointer}button:hover,button.active{border-color:#4855d2;color:#3743c5;background:#eef0ff}
+button:disabled{opacity:.45;cursor:default}.primary{background:#454fc6;color:white;border-color:#454fc6}
+h1{font-size:clamp(28px,4vw,37px);letter-spacing:-1.3px;margin:24px 0 4px}h2{font-size:17px;margin:0;letter-spacing:-.4px}
+p{color:#586683;margin:5px 0 14px}nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
+section,.stat{background:white;border:1px solid #dee3ee;border-radius:15px;padding:20px;min-width:0;box-shadow:0 4px 14px #26345804}
+.grid,.cards,.matrix{display:grid;gap:15px;grid-template-columns:1.28fr 1fr;margin:16px 0}
+.cards{grid-template-columns:repeat(4,1fr)}.stat b{display:block;font-size:29px;font-weight:650;letter-spacing:-1px}.stat span{color:#586683;font-size:12px}
+.matrix{grid-template-columns:1fr 1fr;gap:8px}.matrix div{padding:14px;border-radius:10px;background:#e1f5ef;color:#156655}
+.matrix div.err{background:#ffebe5;color:#9d391c}.matrix strong{display:block;font-size:24px}
+#threshold{width:100%;padding:0;accent-color:#4956c9}#cut{font-size:26px;color:#434fc7;font-weight:700}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:12px 10px;border-bottom:1px solid #e7ebf2}
+tbody tr:hover{background:#f7f8ff}td button{padding:4px 10px;font-size:13px}
+.warn{color:#ae3a1d;font-weight:650}.safe{color:#097460;font-weight:650}
+.bar{background:#ebeff7;border-radius:5px;height:8px;margin-top:6px}.bar div{background:#515ed1;height:100%;border-radius:5px}
+#detail{margin-top:15px;overflow-wrap:anywhere}.effect{margin:12px 0}.effect .head{font-size:13px}
+#hist{display:flex;height:95px;gap:1px;align-items:flex-end;margin-top:14px}
+#hist div{flex:1;min-height:1px;border-radius:4px 4px 0 0}
+footer{padding:22px 0 32px;color:#586683;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr);gap:8px}section,.stat{padding:14px}.stat b{font-size:24px}nav button{font-size:13px;padding:8px}.matrix div{padding:9px}.top{gap:6px}}
+#stress .track{background:#e9eef6;height:11px;border-radius:4px;overflow:hidden;margin:6px 0 17px}
+#stress .track div{height:100%;background:#4454c4}
+#heat td{text-align:center;font-weight:650;border:3px solid white;border-radius:7px}
+#heat th{text-align:center}
+#stress .panel{background:#172640;color:#fff}
+#stress .panel p,#stress .panel small{color:#cbd8ec}
+#stress .panel strong{display:block;color:#7ee6c1;font-size:38px}
+#stress .grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:780px){#stress .grid{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body>
+<header><div class="wrap top"><div class="logo flex"><svg width="33" height="36" viewBox="0 0 34 38" fill="none" stroke="#a0b4ff" stroke-width="2.6"><path d="M17 2 31 8V17Q31 29 17 36Q3 29 3 17V8Z"/><path d="M8 19H13L16 12 20 25 23 19H27" stroke="#87ead3"/></svg>DeepGuard</div><span class="tag" id="source"></span></div></header>
+<main class="wrap">
+<div class="head"><div><h1>Fraud detection lab</h1><p id="split"></p></div><select id="model" aria-label="Model"></select></div>
+<nav><button data-tab="overview" class="active">Overview</button><button data-tab="queue">Review queue</button><button data-tab="compare">Model comparison</button><button data-tab="live">Event monitor</button><button data-tab="stress" id="stressTab" hidden>Drift experiment</button></nav>
+<div id="overview">
+<div class="cards" id="cards"></div>
+<div class="grid"><section><div class="head"><h2>Decision threshold</h2><button id="reset">Restore validation cutoff</button></div>
+<div class="head"><label for="threshold">Review scores at or above</label><span id="cut"></span></div>
+<input type="range" id="threshold" min="1" max="99" value="15">
+<p id="policy"></p><h2>Score distribution</h2><div id="hist"></div><div class="head"><small>0 · Lower scores</small><small>1 · Higher scores</small></div><small>Log-scaled counts · Coral bars start at the review cutoff</small></section>
+<section><h2>Confusion matrix</h2><p>Actual label versus review decision</p><div class="matrix" id="matrix"></div><p id="cost"></p><button class="primary" id="inspect">Inspect flagged cases →</button></section></div>
+</div>
+<div id="queue" hidden><section>
+<div class="head"><h2>Held-out transactions</h2><div class="flex"><input id="query" placeholder="Time or account" aria-label="Search time or account"><select id="filter" aria-label="Filter cases"><option value="all">All cases</option><option value="review">Flagged</option><option value="fp">False alarms</option><option value="fn">Missed fraud</option><option value="explain">With explanation</option></select><button id="download">Export JSON</button></div></div>
+<p id="queueinfo"></p><div class="scroll"><table><thead><tr><th>Time</th><th>Account</th><th>Amount</th><th>Score</th><th>Decision</th><th>Truth</th><th>Details</th></tr></thead><tbody id="cases"></tbody></table></div>
+<div class="head"><button id="prev">Previous</button><small id="page"></small><button id="next">Next</button></div></section>
+<section><div class="head"><h2>Investigation history · current tab</h2><button id="erase">Clear</button></div><div id="notes"></div></section><section id="detail" hidden></section></div>
+<div id="compare" hidden><section><h2>Validation-selected operating points</h2><p>Each model uses its own validation cutoff. Moving the overview slider leaves this comparison unchanged.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Cutoff</th><th>Val. cost</th><th>Test AP</th><th>ROC AUC</th><th>Precision</th><th>Recall</th><th>F1</th><th>Fit time</th></tr></thead><tbody id="models"></tbody></table></div>
+<p id="winner"></p><small>AP = average precision. Fit times depend on hardware. The test labels are used for evaluation only.</small></section></div>
+<div id="stress" hidden>
+<section><div class="head"><h2>When device signals disappear</h2><div class="flex">
+<label>Scenario <select id="scenario"><option value="change">Device shift</option><option value="stable">Stable</option></select></label>
+<label>Review budget <select id="budget"><option>1%</option><option>3%</option><option selected>5%</option></select></label></div></div>
+<p>Separate synthetic experiment with 12 paired streams. At event 3,000 the device shift removes the association between device ID and fraud. Amounts and fraud labels stay identical across scenarios.</p></section>
+<div class="grid"><section><h2>Fraud caught</h2><p id="capacity"></p><div id="ranked"></div></section>
+<section class="panel" aria-live="polite"><small>ROLLING MODEL VS FROZEN MODEL</small><strong id="difference"></strong><p id="paired"></p>
+<small>LABEL DELAY</small><p id="lag"></p></section></div>
+<section><h2>Recall by batch</h2><p>Each column starts at the event shown. Darker cells indicate higher recall across all 12 streams. Each batch contains 500 events per stream.</p>
+<div class="scroll"><table id="heat"><thead><tr><th>Ranking</th><th>3,000</th><th>3,500</th><th>4,000</th><th>4,500</th><th>5,000</th><th>5,500</th></tr></thead><tbody id="batches"></tbody></table></div>
+<p>Frozen uses the first 2,000 events. Rolling uses the latest 2,000 labeled events. Delayed uses the same window with a lag of 1,000 events. All three use logistic regression. Amount ranks by transaction size alone.</p></section></div>
+<div id="live" hidden><section><div class="head"><h2 id="mode">Chronological replay</h2><button id="play">Start replay</button></div><p id="note">Replays one held-out event per second. No connection to a payment network.</p>
+<form id="form" hidden class="flex"><input id="account" required maxlength="40" placeholder="Account" aria-label="Account"><input type="number" id="amount" placeholder="Amount" aria-label="Amount" min="0.01" max="100000000" step=".01" required><input id="device" type="number" min="0" max="999999" required value="0" aria-label="Device ID"><button class="primary">Score event</button></form>
+<p id="drift"></p><p id="message"></p><div class="scroll"><table><thead><tr><th>Time</th><th>Account</th><th>Amount</th><th>Score</th><th>Decision</th></tr></thead><tbody id="feed"></tbody></table></div></section></div>
+<footer>Research demonstration · Scores are uncalibrated · Costs use 8 units per missed fraud and 1 per false alarm · No automatic payment decisions</footer>
+</main><script>const data=/*DATA*/;</script><script>/*APP*/</script></body></html>
